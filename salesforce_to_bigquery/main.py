@@ -3,7 +3,7 @@ from salesforce import salesforce_source
 
 
 def load_from_salesforce():
-    source = salesforce_source()
+    sales_force_source = salesforce_source()
 
     pipeline = dlt.pipeline(
         pipeline_name="salesforce_to_bigquery",
@@ -11,7 +11,7 @@ def load_from_salesforce():
         dataset_name="salesforce",
     )
 
-    info = pipeline.run(source, write_disposition="replace")
+    info = pipeline.run(sales_force_source, write_disposition="replace")
     print(info)
 
 

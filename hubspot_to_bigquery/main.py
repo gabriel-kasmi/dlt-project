@@ -3,7 +3,7 @@ from hubspot import hubspot
 
 
 def load_from_hubspot():
-    source = hubspot()
+    hubspot_source = hubspot()
 
     pipeline = dlt.pipeline(
         pipeline_name="hubspot_to_bigquery",
@@ -11,7 +11,7 @@ def load_from_hubspot():
         dataset_name="hubspot"
     )
 
-    info = pipeline.run(source, write_disposition="replace")
+    info = pipeline.run(hubspot_source, write_disposition="replace")
     print(info)
 
 

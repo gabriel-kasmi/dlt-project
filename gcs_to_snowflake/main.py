@@ -16,11 +16,11 @@ def fetch_gcs_files(bucket_url, file_glob="**/*.jsonl"):
 
 
 def load_from_gcs():
-    source = fetch_gcs_files(
+    gcs_source = fetch_gcs_files(
         bucket_url="gs://your-bucket-name/path",
         file_glob="**/*.jsonl"
     )
-    source.add_map(delete_columns)
+    gcs_source.add_map(delete_columns)
 
     pipeline = dlt.pipeline(
         pipeline_name="gcs_to_snowflake",
@@ -28,7 +28,7 @@ def load_from_gcs():
         dataset_name="gcs_data",
     )
 
-    info = pipeline.run(source, write_disposition="merge")
+    info = pipeline.run(gcs_source, write_disposition="merge")
     print(info)
 
 

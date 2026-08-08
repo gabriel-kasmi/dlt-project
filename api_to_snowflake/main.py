@@ -1,7 +1,6 @@
 import dlt
 from dlt.sources.rest_api import rest_api_source
 from dlt.sources.helpers.rest_client.paginators import SinglePagePaginator
-from dlt.sources.helpers.rest_client.auth import BearerTokenAuth
 import datetime
 
 
@@ -29,14 +28,15 @@ def create_columns(record):
 
 
 def load_from_api():
+    api_token = dlt.secrets["sources.api.token"]
     today = datetime.date.today().isoformat()
-    source = rest_api_source({
+    velib_source = rest_api_source({
         "client": {
             "base_url": "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole/",
             "paginator": SinglePagePaginator(),
-            "auth": BearerTokenAuth(dlt.secrets["sources.api.token"]),
-            "headers": {
-                "X-Center-Key": "my-key"
+            "auth": {
+                "type": "bearer",
+                "token": api_token,
             },
         },
         "resources": [
@@ -45,28 +45,19 @@ def load_from_api():
                 "endpoint": {
                     "path": "station_status.json",
                     "method": "GET",
-                    "params": {
-                        "region": "eu",
-                        "date": today,
-                    },
                 },
                 "processing_steps": [
-                    {"filter": lambda row: row["id"] < 10},
                     {"map": delete_columns},
-                    {"map": create_columns},
-                ],
-                "write_disposition": "replace",
+                    {"map": create_columns}
+                ]
             },
             {
                 "name": "bikes",
                 "endpoint": {
                     "path": "bikes_status",
                     "method": "POST",
-                    "json": {
-                        "region": "eu",
-                        "date": today,
-                    },
-                },
+                    "json": {"date": today},
+                }
             }
         ]
     })
@@ -74,10 +65,10 @@ def load_from_api():
     pipeline = dlt.pipeline(
         pipeline_name="api_to_snowflake",
         destination="snowflake",
-        dataset_name="api",
+        dataset_name="velib",
     )
 
-    info = pipeline.run(source, write_disposition="append")
+    info = pipeline.run(velib_source, write_disposition="append")
     print(info)
 
 

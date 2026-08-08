@@ -74,13 +74,16 @@ def fetch_bikes():
 
 
 def load_from_api():
+    velib_stations_resource = fetch_stations()
+    velib_bikes_resource = fetch_bikes()
+
     pipeline = dlt.pipeline(
         pipeline_name="api_to_snowflake",
         destination="snowflake",
         dataset_name="api",
     )
 
-    info = pipeline.run([fetch_stations(), fetch_bikes()], write_disposition="append")
+    info = pipeline.run([velib_stations_resource, velib_bikes_resource], write_disposition="append")
     print(info)
 
 
